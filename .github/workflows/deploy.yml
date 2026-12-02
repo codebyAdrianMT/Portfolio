@@ -1,0 +1,68 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.29.0
+          cache: true
+
+      - run: flutter pub get
+
+      - run: flutter analyze
+
+      - run: flutter test
+
+      - name: Resolve site address
+        run: |
+          REPO="${GITHUB_REPOSITORY#*/}"
+          OWNER="${GITHUB_REPOSITORY_OWNER,,}"
+          if [ "${REPO,,}" = "${OWNER}.github.io" ]; then
+            BASE="/"
+          else
+            BASE="/${REPO}/"
+          fi
+          echo "BASE_HREF=${BASE}" >> "$GITHUB_ENV"
+          echo "SITE_URL=https://${OWNER}.github.io${BASE}" >> "$GITHUB_ENV"
+
+      - name: Add share image metadata
+        run: |
+          sed -i "s|<meta name=\"twitter:card\" content=\"summary\">|<meta name=\"twitter:card\" content=\"summary_large_image\">\n  <meta property=\"og:image\" content=\"${SITE_URL}og.png\">\n  <meta property=\"og:url\" content=\"${SITE_URL}\">|" web/index.html
+          grep -q "og:image" web/index.html
+
+      - run: flutter build web --release --base-href "${BASE_HREF}"
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
