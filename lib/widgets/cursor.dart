@@ -1,5 +1,6 @@
 import 'dart:ui' show PointerDeviceKind;
 
+import 'package:flutter/gestures.dart' show PointerHoverEvent;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
@@ -122,20 +123,44 @@ class _CursorLayerState extends State<CursorLayer> {
     super.dispose();
   }
 
+  static const _touchQuiet = Duration(milliseconds: 1200);
+
+  Duration? _lastTouch;
+  bool _touching = false;
+
+  void _clearPointer() {
+    _controller.position.value = null;
+    _controller.reset();
+  }
+
   void _touchDown(PointerDownEvent event) {
     if (event.kind != PointerDeviceKind.touch) return;
+    _touching = true;
+    _lastTouch = event.timeStamp;
+    _clearPointer();
     _controller.touch.value = event.position;
     _controller.pulse.value = TouchPulse(event.position);
   }
 
   void _touchMove(PointerMoveEvent event) {
     if (event.kind != PointerDeviceKind.touch) return;
+    _lastTouch = event.timeStamp;
     _controller.touch.value = event.position;
   }
 
   void _touchEnd(PointerEvent event) {
     if (event.kind != PointerDeviceKind.touch) return;
+    _touching = false;
+    _lastTouch = event.timeStamp;
     _controller.touch.value = null;
+    _clearPointer();
+  }
+
+  void _hover(PointerHoverEvent event) {
+    if (event.kind != PointerDeviceKind.mouse) return;
+    final last = _lastTouch;
+    if (_touching || (last != null && event.timeStamp - last < _touchQuiet)) return;
+    _controller.position.value = event.position;
   }
 
   @override
@@ -147,11 +172,8 @@ class _CursorLayerState extends State<CursorLayer> {
           Positioned.fill(
             child: MouseRegion(
               opaque: false,
-              onHover: (event) => _controller.position.value = event.position,
-              onExit: (_) {
-                _controller.position.value = null;
-                _controller.reset();
-              },
+              onHover: _hover,
+              onExit: (_) => _clearPointer(),
               child: Listener(
                 behavior: HitTestBehavior.translucent,
                 onPointerDown: _touchDown,
