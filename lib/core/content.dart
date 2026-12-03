@@ -1,6 +1,6 @@
 class SiteConfig {
   static const name = 'Adrián Trillo';
-  static const wordmark = 'adrian.dev';
+  static const wordmark = 'adrianmt.dev';
   static const email = 'rodolfoadrianmunoz@gmail.com';
   static const whatsappNumber = '523111321775';
   static const linkedin = 'https://www.linkedin.com/in/rodolfo-adrian-munoz-trillo';

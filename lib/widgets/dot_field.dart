@@ -8,6 +8,13 @@ import 'package:flutter/scheduler.dart';
 import 'cursor.dart';
 import 'scroll_scope.dart';
 
+class _Ripple {
+  _Ripple(this.origin);
+
+  final Offset origin;
+  double age = 0;
+}
+
 class DotField extends StatefulWidget {
   const DotField({
     super.key,
@@ -29,62 +36,113 @@ class DotField extends StatefulWidget {
 }
 
 class _DotFieldState extends State<DotField> with SingleTickerProviderStateMixin {
+  static const _rippleSeconds = 1.15;
+  static const _touchReachScale = 0.78;
+
   final GlobalKey _paintKey = GlobalKey();
   final ValueNotifier<int> _frame = ValueNotifier<int>(0);
   late final Ticker _ticker = createTicker(_onTick);
+  final List<_Ripple> _ripples = <_Ripple>[];
   CursorController? _cursor;
   ScrollController? _scroll;
   Offset? _target;
   Offset _position = Offset.zero;
   double _strength = 0;
+  double _kick = 0;
+  double _wavePhase = 0;
+  double _lastOffset = 0;
+  bool _touchMode = false;
   Duration _last = Duration.zero;
+
+  double get _reachScale => _touchMode ? _touchReachScale : 1;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     final cursor = CursorScope.of(context);
     if (!identical(cursor, _cursor)) {
-      _cursor?.position.removeListener(_onPointer);
-      _cursor = cursor..position.addListener(_onPointer);
+      _detachCursor();
+      _cursor =
+          cursor
+            ..position.addListener(_onPointer)
+            ..touch.addListener(_onTouch)
+            ..pulse.addListener(_onPulse);
     }
-    final scroll = widget.repaintOnScroll ? ScrollScope.maybeOf(context) : null;
+    final scroll = ScrollScope.maybeOf(context);
     if (!identical(scroll, _scroll)) {
       _scroll?.removeListener(_onScroll);
-      _scroll = scroll?..addListener(_onScroll);
+      _scroll = scroll;
+      if (scroll != null) {
+        scroll.addListener(_onScroll);
+        _lastOffset = scroll.hasClients ? scroll.offset : 0;
+      }
     }
   }
 
-  @override
-  void didUpdateWidget(DotField oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.repaintOnScroll != widget.repaintOnScroll) {
-      _scroll?.removeListener(_onScroll);
-      _scroll = widget.repaintOnScroll ? ScrollScope.maybeOf(context) : null;
-      _scroll?.addListener(_onScroll);
-    }
+  void _detachCursor() {
+    _cursor?.position.removeListener(_onPointer);
+    _cursor?.touch.removeListener(_onTouch);
+    _cursor?.pulse.removeListener(_onPulse);
   }
 
   @override
   void dispose() {
-    _cursor?.position.removeListener(_onPointer);
+    _detachCursor();
     _scroll?.removeListener(_onScroll);
     _ticker.dispose();
     _frame.dispose();
     super.dispose();
   }
 
+  void _wake() {
+    if (_ticker.isActive) return;
+    _last = Duration.zero;
+    _ticker.start();
+  }
+
   void _onPointer() {
     if (MediaQuery.disableAnimationsOf(context)) return;
     final next = _cursor?.position.value;
+    if (next != null) _touchMode = false;
     if (next != null && _target == null && _strength < 0.02) _position = next;
     _target = next;
-    if (!_ticker.isActive) {
-      _last = Duration.zero;
-      _ticker.start();
+    _wake();
+  }
+
+  void _onTouch() {
+    if (MediaQuery.disableAnimationsOf(context)) return;
+    final next = _cursor?.touch.value;
+    if (next != null) {
+      _touchMode = true;
+      if (_target == null && _strength < 0.02) _position = next;
     }
+    _target = next;
+    _wake();
+  }
+
+  void _onPulse() {
+    if (MediaQuery.disableAnimationsOf(context)) return;
+    final pulse = _cursor?.pulse.value;
+    if (pulse == null) return;
+    _touchMode = true;
+    _ripples.add(_Ripple(pulse.position));
+    if (_ripples.length > 4) _ripples.removeAt(0);
+    _wake();
   }
 
   void _onScroll() {
+    final controller = _scroll;
+    if (controller == null || !controller.hasClients) return;
+    final offset = controller.offset;
+    final delta = offset - _lastOffset;
+    _lastOffset = offset;
+    if (_touchMode && !MediaQuery.disableAnimationsOf(context)) {
+      _kick = (_kick + delta * 0.012).clamp(-1.0, 1.0).toDouble();
+      _wavePhase += delta * 0.018;
+      _wake();
+      return;
+    }
+    if (!widget.repaintOnScroll) return;
     final box = _paintKey.currentContext?.findRenderObject() as RenderBox?;
     if (box == null || !box.attached || !box.hasSize) return;
     final top = box.localToGlobal(Offset.zero).dy;
@@ -99,23 +157,37 @@ class _DotFieldState extends State<DotField> with SingleTickerProviderStateMixin
             ? 0.016
             : ((elapsed - _last).inMicroseconds / 1000000).clamp(0.0, 0.05).toDouble();
     _last = elapsed;
+
+    var pointerSettled = false;
     final target = _target;
     if (target != null) {
-      _position = Offset.lerp(_position, target, 1 - math.exp(-dt * 16))!;
+      _position = Offset.lerp(_position, target, 1 - math.exp(-dt * (_touchMode ? 22 : 16)))!;
       _strength += (1 - _strength) * (1 - math.exp(-dt * 9));
       if ((target - _position).distance < 0.25 && 1 - _strength < 0.004) {
         _position = target;
         _strength = 1;
-        _ticker.stop();
+        pointerSettled = true;
       }
     } else {
-      _strength += (0 - _strength) * (1 - math.exp(-dt * 6));
+      _strength += (0 - _strength) * (1 - math.exp(-dt * (_touchMode ? 3.4 : 6)));
       if (_strength < 0.004) {
         _strength = 0;
-        _ticker.stop();
+        pointerSettled = true;
       }
     }
+
+    for (final ripple in _ripples) {
+      ripple.age += dt;
+    }
+    _ripples.removeWhere((ripple) => ripple.age >= _rippleSeconds);
+
+    if (_kick != 0) {
+      _kick *= math.exp(-dt * 4.2);
+      if (_kick.abs() < 0.012) _kick = 0;
+    }
+
     _frame.value++;
+    if (pointerSettled && _ripples.isEmpty && _kick == 0) _ticker.stop();
   }
 
   @override
@@ -163,9 +235,16 @@ class _DotPainter extends CustomPainter {
 
     final strength = state._strength;
     final pointer = state._position - origin;
-    final reachSquared = reach * reach;
+    final activeReach = reach * state._reachScale;
+    final reachSquared = activeReach * activeReach;
+    final ripples = state._ripples;
+    final kick = state._kick;
+    final wavePhase = state._wavePhase;
+    final waving = kick != 0;
     const baseRadius = 1.15;
     final grow = spacing * 0.2;
+    final rippleReach = spacing * 14;
+    final rippleWidth = spacing * 2.4;
 
     final firstColumn = (origin.dx / spacing).floor();
     final lastColumn = ((origin.dx + size.width) / spacing).floor();
@@ -181,25 +260,59 @@ class _DotPainter extends CustomPainter {
       final y = (row + 0.5) * spacing - origin.dy;
       for (var column = firstColumn; column <= lastColumn; column++) {
         final x = (column + 0.5) * spacing - origin.dx;
+        var shiftX = 0.0;
+        var shiftY = 0.0;
+        var level = 0.0;
+        var near = false;
+
         if (strength > 0.004) {
           final dx = x - pointer.dx;
           final dy = y - pointer.dy;
           final distanceSquared = dx * dx + dy * dy;
           if (distanceSquared < reachSquared) {
             final distance = math.sqrt(distanceSquared);
-            final t = 1 - distance / reach;
+            final t = 1 - distance / activeReach;
             final f = t * t * (3 - 2 * t) * strength;
             final push = f * spacing * 0.34;
-            final nx = distance > 0.001 ? dx / distance : 0.0;
-            final ny = distance > 0.001 ? dy / distance : 0.0;
-            nearPaint.color = Color.lerp(color, activeColor, math.min(1.0, f * 1.4))!;
-            canvas.drawCircle(
-              Offset(x + nx * push, y + ny * push),
-              baseRadius + f * grow,
-              nearPaint,
-            );
-            continue;
+            if (distance > 0.001) {
+              shiftX += dx / distance * push;
+              shiftY += dy / distance * push;
+            }
+            level = math.max(level, f);
+            near = true;
           }
+        }
+
+        for (final ripple in ripples) {
+          final progress = ripple.age / _DotFieldState._rippleSeconds;
+          final eased = 1 - math.pow(1 - progress, 3).toDouble();
+          final ring = eased * rippleReach;
+          final dx = x - (ripple.origin.dx - origin.dx);
+          final dy = y - (ripple.origin.dy - origin.dy);
+          final distance = math.sqrt(dx * dx + dy * dy);
+          final offRing = (distance - ring) / rippleWidth;
+          if (offRing.abs() > 2.6) continue;
+          final amplitude = math.exp(-offRing * offRing) * (1 - progress);
+          if (distance > 0.001) {
+            final push = amplitude * spacing * 0.6;
+            shiftX += dx / distance * push;
+            shiftY += dy / distance * push;
+          }
+          level = math.max(level, amplitude);
+          near = true;
+        }
+
+        if (waving) {
+          final wave = math.sin(column * 0.8 + row * 0.5 + wavePhase);
+          shiftY += kick * wave * spacing * 0.42;
+          level = math.max(level, kick.abs() * (0.35 + 0.35 * wave * wave));
+          near = true;
+        }
+
+        if (near) {
+          nearPaint.color = Color.lerp(color, activeColor, math.min(1.0, level * 1.4))!;
+          canvas.drawCircle(Offset(x + shiftX, y + shiftY), baseRadius + level * grow, nearPaint);
+          continue;
         }
         far[count++] = x;
         far[count++] = y;

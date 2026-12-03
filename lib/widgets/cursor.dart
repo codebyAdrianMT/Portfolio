@@ -1,3 +1,5 @@
+import 'dart:ui' show PointerDeviceKind;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
@@ -6,12 +8,20 @@ import 'scroll_activity.dart';
 
 enum CursorKind { idle, link, view }
 
+class TouchPulse {
+  const TouchPulse(this.position);
+
+  final Offset position;
+}
+
 class CursorController {
   CursorController() {
     PageScroll.active.addListener(_onScrollActivity);
   }
 
   final ValueNotifier<Offset?> position = ValueNotifier<Offset?>(null);
+  final ValueNotifier<Offset?> touch = ValueNotifier<Offset?>(null);
+  final ValueNotifier<TouchPulse?> pulse = ValueNotifier<TouchPulse?>(null);
   final ValueNotifier<CursorKind> kind = ValueNotifier<CursorKind>(CursorKind.idle);
   String label = '';
   CursorKind _requestedKind = CursorKind.idle;
@@ -51,6 +61,8 @@ class CursorController {
   void dispose() {
     PageScroll.active.removeListener(_onScrollActivity);
     position.dispose();
+    touch.dispose();
+    pulse.dispose();
     kind.dispose();
   }
 }
@@ -110,6 +122,22 @@ class _CursorLayerState extends State<CursorLayer> {
     super.dispose();
   }
 
+  void _touchDown(PointerDownEvent event) {
+    if (event.kind != PointerDeviceKind.touch) return;
+    _controller.touch.value = event.position;
+    _controller.pulse.value = TouchPulse(event.position);
+  }
+
+  void _touchMove(PointerMoveEvent event) {
+    if (event.kind != PointerDeviceKind.touch) return;
+    _controller.touch.value = event.position;
+  }
+
+  void _touchEnd(PointerEvent event) {
+    if (event.kind != PointerDeviceKind.touch) return;
+    _controller.touch.value = null;
+  }
+
   @override
   Widget build(BuildContext context) {
     return CursorScope(
@@ -124,7 +152,14 @@ class _CursorLayerState extends State<CursorLayer> {
                 _controller.position.value = null;
                 _controller.reset();
               },
-              child: widget.child,
+              child: Listener(
+                behavior: HitTestBehavior.translucent,
+                onPointerDown: _touchDown,
+                onPointerMove: _touchMove,
+                onPointerUp: _touchEnd,
+                onPointerCancel: _touchEnd,
+                child: widget.child,
+              ),
             ),
           ),
           Positioned.fill(child: IgnorePointer(child: _CursorOverlay(controller: _controller))),
