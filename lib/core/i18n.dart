@@ -56,11 +56,10 @@ class Strings {
     required this.contactTitle,
     required this.stackTitle,
     required this.aiName,
-    required this.viewProject,
+    required this.openDemo,
+    required this.projectsIntro,
+    required this.demos,
     required this.cursorView,
-    required this.year,
-    required this.category,
-    required this.technologies,
     required this.previous,
     required this.next,
     required this.contactHeadline,
@@ -128,11 +127,10 @@ class Strings {
   final String contactTitle;
   final String stackTitle;
   final String aiName;
-  final String viewProject;
+  final String openDemo;
+  final String projectsIntro;
+  final List<DemoData> demos;
   final String cursorView;
-  final String year;
-  final String category;
-  final String technologies;
   final String previous;
   final String next;
   final String contactHeadline;
@@ -168,7 +166,7 @@ class Strings {
     letsTalk: 'Hablemos',
     scroll: 'Desplázate',
     localTime: 'Hora local',
-    projectsTitle: 'Proyectos seleccionados',
+    projectsTitle: 'Proyectos y demos',
     servicesTitle: 'Servicios',
     processTitle: 'Cómo trabajo',
     aboutTitle: 'Sobre mí',
@@ -270,11 +268,21 @@ class Strings {
     contactTitle: 'Contacto',
     stackTitle: 'Tecnologías',
     aiName: 'IA',
-    viewProject: 'Ver proyecto',
-    cursorView: 'Ver',
-    year: 'Año',
-    category: 'Categoría',
-    technologies: 'Tecnologías',
+    openDemo: 'Abrir demo',
+    projectsIntro:
+        'Mis proyectos para clientes son privados. Estas demos usan datos inventados para mostrar cómo diseño, programo y cuido el detalle.',
+    demos: [
+      DemoData(
+        kind: DemoKind.candlestick,
+        title: 'Gráfica de velas con patrones',
+        category: 'Visualización de datos',
+        year: '2026',
+        tags: ['Flutter', 'Dart', 'CustomPainter'],
+        description:
+            'Una gráfica financiera interactiva dibujada a mano: zoom, desplazamiento, lectura de cada vela y detección automática de martillos, envolventes y dojis. Corre completa en el navegador, con datos simulados.',
+      ),
+    ],
+    cursorView: 'Probar',
     previous: 'Anterior',
     next: 'Siguiente',
     contactHeadline: 'Cuéntame qué quieres crear.',
@@ -311,7 +319,7 @@ class Strings {
     letsTalk: "Let's talk",
     scroll: 'Scroll',
     localTime: 'Local time',
-    projectsTitle: 'Selected work',
+    projectsTitle: 'Work & demos',
     servicesTitle: 'Services',
     processTitle: 'How I work',
     aboutTitle: 'About me',
@@ -413,11 +421,21 @@ class Strings {
     contactTitle: 'Contact',
     stackTitle: 'Technologies',
     aiName: 'AI',
-    viewProject: 'View project',
-    cursorView: 'View',
-    year: 'Year',
-    category: 'Category',
-    technologies: 'Technologies',
+    openDemo: 'Open demo',
+    projectsIntro:
+        'My client projects are private. These demos use made-up data to show how I design, build and care about the details.',
+    demos: [
+      DemoData(
+        kind: DemoKind.candlestick,
+        title: 'Candlestick chart with patterns',
+        category: 'Data visualization',
+        year: '2026',
+        tags: ['Flutter', 'Dart', 'CustomPainter'],
+        description:
+            'An interactive financial chart drawn by hand: zoom, panning, a readout for every candle and automatic detection of hammers, engulfing patterns and dojis. It runs entirely in the browser, with simulated data.',
+      ),
+    ],
+    cursorView: 'Try',
     previous: 'Previous',
     next: 'Next',
     contactHeadline: 'Tell me what you want to create.',

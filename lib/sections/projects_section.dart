@@ -1,13 +1,14 @@
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../core/content.dart';
 import '../core/i18n.dart';
 import '../core/layout.dart';
 import '../core/theme.dart';
-import '../widgets/app_image.dart';
+import '../demos/candlestick_demo.dart';
+import '../widgets/app_button.dart';
 import '../widgets/cursor.dart';
 import '../widgets/reveal.dart';
 import '../widgets/scroll_activity.dart';
@@ -20,201 +21,124 @@ class ProjectsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = Strings.of(context);
-    final projects = SiteContent.projects;
-    final desktop = Layout.width(context) >= 640;
-    final gap = fluid(context, 36, 72);
-    final columnGap = fluid(context, 20, 72);
-    final stagger = fluid(context, 40, 100);
-
-    Widget card(int i) => ProjectCard(project: projects[i], index: i);
-
-    final Widget grid;
-    if (desktop) {
-      grid = Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(child: Column(children: [card(0), SizedBox(height: gap), card(2)])),
-          SizedBox(width: columnGap),
-          Expanded(
-            child: Padding(
-              padding: EdgeInsets.only(top: stagger),
-              child: Column(children: [card(1), SizedBox(height: gap), card(3)]),
-            ),
-          ),
-        ],
-      );
-    } else {
-      grid = Column(
-        children: [
-          for (var i = 0; i < projects.length; i++) ...[
-            card(i),
-            if (i != projects.length - 1) SizedBox(height: gap),
-          ],
-        ],
-      );
-    }
-
+    final palette = context.palette;
+    final demos = s.demos;
     return SectionFrame(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SectionHeader(index: '02', title: s.projectsTitle),
-          SizedBox(height: fluid(context, 40, 80)),
-          grid,
+          SectionHeader(index: SiteConfig.sectionIndex(2), title: s.projectsTitle),
+          SizedBox(height: fluid(context, 24, 40)),
+          Reveal(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 720),
+              child: Text(s.projectsIntro, style: AppType.body(context, size: 18)),
+            ),
+          ),
+          SizedBox(height: fluid(context, 12, 32)),
+          for (var i = 0; i < demos.length; i++) _DemoRow(index: i, demo: demos[i]),
+          Container(height: 1, color: palette.line),
         ],
       ),
     );
   }
 }
 
-class ProjectCard extends StatefulWidget {
-  const ProjectCard({super.key, required this.project, required this.index});
+class _DemoRow extends StatefulWidget {
+  const _DemoRow({required this.index, required this.demo});
 
-  final ProjectData project;
   final int index;
+  final DemoData demo;
 
   @override
-  State<ProjectCard> createState() => _ProjectCardState();
+  State<_DemoRow> createState() => _DemoRowState();
 }
 
-class _ProjectCardState extends State<ProjectCard> with HoverGate<ProjectCard> {
-  bool get _hover => hovered;
+class _DemoRowState extends State<_DemoRow> with HoverGate<_DemoRow> {
   bool _focus = false;
 
-  bool get _touch => const {
-    TargetPlatform.android,
-    TargetPlatform.iOS,
-    TargetPlatform.fuchsia,
-  }.contains(defaultTargetPlatform);
-
-  static List<double> _saturation(double s) {
-    return <double>[
-      0.213 + 0.787 * s,
-      0.715 - 0.715 * s,
-      0.072 - 0.072 * s,
-      0,
-      0,
-      0.213 - 0.213 * s,
-      0.715 + 0.285 * s,
-      0.072 - 0.072 * s,
-      0,
-      0,
-      0.213 - 0.213 * s,
-      0.715 - 0.715 * s,
-      0.072 + 0.928 * s,
-      0,
-      0,
-      0,
-      0,
-      0,
-      1,
-      0,
-    ];
-  }
+  void _open() => showDemo(context, widget.demo.kind);
 
   @override
   Widget build(BuildContext context) {
     final s = Strings.of(context);
     final palette = context.palette;
-    final project = widget.project;
-    final active = _hover || _focus;
+    final demo = widget.demo;
+    final wide = Layout.width(context) >= 900;
+    final active = hovered || _focus;
     final number = (widget.index + 1).toString().padLeft(2, '0');
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        CursorTarget(
-          kind: CursorKind.view,
-          label: s.cursorView,
-          child: FocusableActionDetector(
-            onShowHoverHighlight: setHover,
-            onShowFocusHighlight: (v) => setState(() => _focus = v),
-            actions: {
-              ActivateIntent: CallbackAction<ActivateIntent>(
-                onInvoke: (_) {
-                  showProjectDialog(context, project);
-                  return null;
-                },
-              ),
+    final preview = CursorTarget(
+      kind: CursorKind.view,
+      label: s.cursorView,
+      child: FocusableActionDetector(
+        onShowHoverHighlight: setHover,
+        onShowFocusHighlight: (value) => setState(() => _focus = value),
+        actions: {
+          ActivateIntent: CallbackAction<ActivateIntent>(
+            onInvoke: (_) {
+              _open();
+              return null;
             },
-            child: Semantics(
-              button: true,
-              label: '${s.viewProject}: ${project.title}',
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () => showProjectDialog(context, project),
-                child: ExcludeSemantics(
-                  child: MaskReveal(
-                    child: TiltCard(
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(6),
-                          border: Border.all(
-                            color: _focus ? palette.accentText : Colors.transparent,
-                            width: 2,
-                          ),
-                        ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(6),
-                          child: LayoutBuilder(
-                            builder:
-                                (context, constraints) => SizedBox(
-                                  width: constraints.maxWidth,
-                                  height: math.min(
-                                    constraints.maxWidth * 0.8,
-                                    (Layout.height(context) * 0.4).clamp(190.0, 340.0).toDouble(),
-                                  ),
-                                  child: Stack(
-                                    fit: StackFit.expand,
-                                    children: [
-                                      AnimatedScale(
-                                        scale: active ? 1.07 : 1,
-                                        duration: const Duration(milliseconds: 900),
-                                        curve: Curves.easeOutCubic,
-                                        child: TweenAnimationBuilder<double>(
-                                          tween: Tween<double>(
-                                            end: (active || _touch) ? 1.0 : 0.08,
-                                          ),
-                                          duration: const Duration(milliseconds: 700),
-                                          curve: Curves.easeOutCubic,
-                                          builder:
-                                              (context, value, child) => ColorFiltered(
-                                                colorFilter: ColorFilter.matrix(_saturation(value)),
-                                                child: child,
-                                              ),
-                                          child: AppImage(project.image),
-                                        ),
-                                      ),
-                                      Positioned.fill(
-                                        child: AnimatedContainer(
-                                          duration: const Duration(milliseconds: 500),
-                                          color: Colors.black.withValues(alpha: active ? 0.18 : 0),
-                                        ),
-                                      ),
-                                      Positioned(
-                                        top: 16,
-                                        left: 16,
-                                        child: DecoratedBox(
-                                          decoration: BoxDecoration(
-                                            color: palette.background,
-                                            borderRadius: BorderRadius.circular(999),
-                                          ),
-                                          child: Padding(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 12,
-                                              vertical: 7,
-                                            ),
-                                            child: Text(
-                                              number,
-                                              style: AppType.label(context, color: palette.ink),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
+          ),
+        },
+        child: Semantics(
+          button: true,
+          label: '${s.openDemo}: ${demo.title}',
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: _open,
+            child: ExcludeSemantics(
+              child: MaskReveal(
+                child: TiltCard(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: _focus ? palette.accentText : palette.line,
+                        width: _focus ? 2 : 1,
+                      ),
+                      color: palette.surface,
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(7),
+                      child: AspectRatio(
+                        aspectRatio: wide ? 4 / 3 : 16 / 11,
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            Padding(
+                              padding: EdgeInsets.fromLTRB(
+                                fluid(context, 14, 30),
+                                fluid(context, 56, 70),
+                                fluid(context, 14, 30),
+                                fluid(context, 14, 30),
+                              ),
+                              child: AnimatedScale(
+                                scale: active ? 1.04 : 1,
+                                duration: const Duration(milliseconds: 900),
+                                curve: Curves.easeOutCubic,
+                                child: const CandlePreview(),
+                              ),
+                            ),
+                            Positioned(
+                              top: 16,
+                              left: 16,
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  color: palette.background,
+                                  borderRadius: BorderRadius.circular(999),
+                                ),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                                  child: Text(
+                                    number,
+                                    style: AppType.label(context, color: palette.ink),
                                   ),
                                 ),
-                          ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -224,37 +148,75 @@ class _ProjectCardState extends State<ProjectCard> with HoverGate<ProjectCard> {
             ),
           ),
         ),
-        const SizedBox(height: 20),
+      ),
+    );
+
+    final details = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
         Reveal(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Expanded(
-                child: AnimatedDefaultTextStyle(
-                  duration: const Duration(milliseconds: 300),
-                  style: AppType.display(
-                    context,
-                    fluid(context, 22, 30),
-                    color: active ? palette.accentText : palette.ink,
-                  ),
-                  child: Text(project.title),
-                ),
-              ),
-              Text(project.year, style: AppType.label(context)),
-            ],
+          child: Text(
+            '${demo.category} · ${demo.year}'.toUpperCase(),
+            style: AppType.label(context, color: palette.accentText),
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 16),
         Reveal(
-          delay: const Duration(milliseconds: 100),
+          delay: const Duration(milliseconds: 80),
+          child: AnimatedDefaultTextStyle(
+            duration: const Duration(milliseconds: 300),
+            style: AppType.display(
+              context,
+              fluid(context, 30, 54),
+              color: active ? palette.accentText : palette.ink,
+              height: 1.05,
+            ),
+            child: Text(demo.title),
+          ),
+        ),
+        const SizedBox(height: 22),
+        Reveal(
+          delay: const Duration(milliseconds: 160),
+          child: Text(demo.description, style: AppType.body(context)),
+        ),
+        const SizedBox(height: 22),
+        Reveal(
+          delay: const Duration(milliseconds: 220),
           child: Wrap(
             spacing: 8,
             runSpacing: 8,
-            children: [for (final tag in project.tags) _Tag(label: tag)],
+            children: [for (final tag in demo.tags) _Tag(label: tag)],
           ),
         ),
+        const SizedBox(height: 30),
+        Reveal(
+          delay: const Duration(milliseconds: 280),
+          child: AppButton(label: s.openDemo, onPressed: _open),
+        ),
       ],
+    );
+
+    final Widget body;
+    if (wide) {
+      body = Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Expanded(flex: 6, child: preview),
+          SizedBox(width: fluid(context, 40, 88)),
+          Expanded(flex: 5, child: details),
+        ],
+      );
+    } else {
+      body = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [preview, SizedBox(height: fluid(context, 24, 36)), details],
+      );
+    }
+
+    return DecoratedBox(
+      decoration: BoxDecoration(border: Border(top: BorderSide(color: palette.line))),
+      child: Padding(padding: EdgeInsets.symmetric(vertical: fluid(context, 28, 56)), child: body),
     );
   }
 }
@@ -280,7 +242,7 @@ class _Tag extends StatelessWidget {
   }
 }
 
-Future<void> showProjectDialog(BuildContext context, ProjectData project) {
+Future<void> showDemo(BuildContext context, DemoKind kind) {
   final s = Strings.of(context);
   return showGeneralDialog<void>(
     context: context,
@@ -288,7 +250,7 @@ Future<void> showProjectDialog(BuildContext context, ProjectData project) {
     barrierLabel: s.close,
     barrierColor: Colors.black.withValues(alpha: 0.62),
     transitionDuration: const Duration(milliseconds: 520),
-    pageBuilder: (context, animation, secondary) => _ProjectDialog(project: project),
+    pageBuilder: (context, animation, secondary) => _DemoDialog(kind: kind),
     transitionBuilder: (context, animation, secondary, child) {
       final curved = CurvedAnimation(
         parent: animation,
@@ -309,127 +271,78 @@ Future<void> showProjectDialog(BuildContext context, ProjectData project) {
   );
 }
 
-class _ProjectDialog extends StatelessWidget {
-  const _ProjectDialog({required this.project});
+class _DemoDialog extends StatelessWidget {
+  const _DemoDialog({required this.kind});
 
-  final ProjectData project;
+  final DemoKind kind;
 
   @override
   Widget build(BuildContext context) {
     final s = Strings.of(context);
     final palette = context.palette;
     final size = MediaQuery.sizeOf(context);
-    final wide = size.width >= 860;
+    final margin = size.width >= 700 ? 24.0 : 8.0;
+    final width = math.min(1180.0, size.width - margin * 2);
+    final height = math.min(800.0, size.height - margin * 2);
 
-    final details = Padding(
-      padding: EdgeInsets.all(wide ? 44 : 24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            project.category.toUpperCase(),
-            style: AppType.label(context, color: palette.accentText),
-          ),
-          const SizedBox(height: 16),
-          Text(project.title, style: AppType.display(context, wide ? 56 : 40)),
-          const SizedBox(height: 24),
-          Text(project.description, style: AppType.body(context)),
-          const SizedBox(height: 28),
-          Row(
-            children: [
-              Expanded(child: _Meta(label: s.year, value: project.year)),
-              Expanded(child: _Meta(label: s.category, value: project.category)),
-            ],
-          ),
-          const SizedBox(height: 28),
-          Text(s.technologies.toUpperCase(), style: AppType.label(context)),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [for (final tag in project.tags) _Tag(label: tag)],
-          ),
-        ],
-      ),
-    );
+    final Widget body;
+    switch (kind) {
+      case DemoKind.candlestick:
+        body = const CandlestickDemo();
+    }
 
-    final image = AspectRatio(aspectRatio: 4 / 5, child: AppImage(project.image));
-
-    return SafeArea(
-      child: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: 1040, maxHeight: size.height * 0.92),
-            child: Material(
-              color: palette.background,
-              borderRadius: BorderRadius.circular(10),
-              clipBehavior: Clip.antiAlias,
-              child: Stack(
-                children: [
-                  SingleChildScrollView(
-                    child:
-                        wide
-                            ? Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Expanded(flex: 5, child: image),
-                                Expanded(flex: 6, child: details),
-                              ],
-                            )
-                            : Column(children: [image, details]),
-                  ),
-                  Positioned(
-                    top: 12,
-                    right: 12,
-                    child: Semantics(
-                      button: true,
-                      label: s.close,
-                      child: GestureDetector(
-                        onTap: () => Navigator.of(context).pop(),
-                        child: ExcludeSemantics(
-                          child: SizedBox(
-                            width: 48,
-                            height: 48,
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                color: palette.background,
-                                shape: BoxShape.circle,
-                                border: Border.all(color: palette.line),
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.escape): () => Navigator.of(context).pop(),
+      },
+      child: Focus(
+        autofocus: true,
+        child: SafeArea(
+          child: Center(
+            child: SizedBox(
+              width: width,
+              height: height,
+              child: Material(
+                color: palette.background,
+                borderRadius: BorderRadius.circular(10),
+                clipBehavior: Clip.antiAlias,
+                child: Stack(
+                  children: [
+                    Positioned.fill(child: body),
+                    Positioned(
+                      top: 12,
+                      right: 12,
+                      child: Semantics(
+                        button: true,
+                        label: s.close,
+                        child: CursorTarget(
+                          child: GestureDetector(
+                            onTap: () => Navigator.of(context).pop(),
+                            child: ExcludeSemantics(
+                              child: SizedBox(
+                                width: 48,
+                                height: 48,
+                                child: DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    color: palette.background,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(color: palette.line),
+                                  ),
+                                  child: Icon(Icons.close_rounded, color: palette.ink),
+                                ),
                               ),
-                              child: Icon(Icons.close_rounded, color: palette.ink),
                             ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
         ),
       ),
-    );
-  }
-}
-
-class _Meta extends StatelessWidget {
-  const _Meta({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label.toUpperCase(), style: AppType.label(context)),
-        const SizedBox(height: 6),
-        Text(value, style: AppType.display(context, 22)),
-      ],
     );
   }
 }

@@ -10,7 +10,9 @@ void main() {
   });
 
   test('content lists are consistent', () {
-    expect(SiteContent.projects.length, 4);
+    expect(Strings.es.demos, isNotEmpty);
+    expect(Strings.en.demos.length, Strings.es.demos.length);
+    expect(Strings.es.demos.first.title, isNot(Strings.en.demos.first.title));
     expect(Strings.es.steps.length, 4);
     expect(Strings.en.steps.length, Strings.es.steps.length);
     expect(SiteContent.stats, isNotEmpty);

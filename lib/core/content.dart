@@ -5,25 +5,13 @@ class SiteConfig {
   static const whatsappNumber = '523111321775';
   static const linkedin = 'https://www.linkedin.com/in/rodolfo-adrian-munoz-trillo';
   static const github = 'https://github.com/codebyAdrianMT';
-  static const showProjects = false;
+  static const showProjects = true;
   static const showTestimonials = false;
 
   static String sectionIndex(int number) {
     final shifted = (showProjects || number < 2) ? number : number - 1;
     return shifted.toString().padLeft(2, '0');
   }
-}
-
-class Lorem {
-  static const title = 'Lorem ipsum dolor sit amet';
-  static const sentence =
-      'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore.';
-  static const paragraph =
-      'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.';
-  static const manifesto =
-      'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.';
-  static const long =
-      'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.';
 }
 
 class Media {
@@ -33,27 +21,27 @@ class Media {
 
   static const about = 'assets/images/about.jpg';
 
-  static String project(int index) => _photo('project-$index', 1000, 1250);
-
   static String avatar(int index) => _photo('avatar-$index', 160, 160);
 }
 
-class ProjectData {
-  const ProjectData({
+enum DemoKind { candlestick }
+
+class DemoData {
+  const DemoData({
+    required this.kind,
     required this.title,
     required this.category,
     required this.year,
     required this.tags,
     required this.description,
-    required this.image,
   });
 
+  final DemoKind kind;
   final String title;
   final String category;
   final String year;
   final List<String> tags;
   final String description;
-  final String image;
 }
 
 class ServiceData {
@@ -112,41 +100,6 @@ class StatData {
 }
 
 class SiteContent {
-  static final projects = <ProjectData>[
-    ProjectData(
-      title: 'Lorem Ipsum',
-      category: 'Lorem',
-      year: '2025',
-      tags: const ['Lorem', 'Ipsum', 'Dolor'],
-      description: Lorem.paragraph,
-      image: Media.project(1),
-    ),
-    ProjectData(
-      title: 'Dolor Sit',
-      category: 'Ipsum',
-      year: '2025',
-      tags: const ['Sit', 'Amet', 'Elit'],
-      description: Lorem.paragraph,
-      image: Media.project(2),
-    ),
-    ProjectData(
-      title: 'Amet Elit',
-      category: 'Dolor',
-      year: '2024',
-      tags: const ['Lorem', 'Sed', 'Tempor'],
-      description: Lorem.paragraph,
-      image: Media.project(3),
-    ),
-    ProjectData(
-      title: 'Consectetur',
-      category: 'Amet',
-      year: '2024',
-      tags: const ['Ipsum', 'Magna', 'Aliqua'],
-      description: Lorem.paragraph,
-      image: Media.project(4),
-    ),
-  ];
-
   static final testimonials = <TestimonialData>[
     TestimonialData(
       quote:
