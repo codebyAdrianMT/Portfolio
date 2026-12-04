@@ -21,18 +21,18 @@ void main() {
     expect(Strings.es.credentialsTitle, isNot(Strings.en.credentialsTitle));
   });
 
-  test('the landing pages catalog is registered after the attendance dashboard', () {
+  test('the projects are listed landing pages, chart, attendance dashboard, quote calculator', () {
     expect(Strings.es.demos.map((demo) => demo.kind), [
-      DemoKind.candlestick,
-      DemoKind.quote,
-      DemoKind.attendance,
       DemoKind.landings,
+      DemoKind.candlestick,
+      DemoKind.attendance,
+      DemoKind.quote,
     ]);
     expect(Strings.en.demos.map((demo) => demo.kind), [
-      DemoKind.candlestick,
-      DemoKind.quote,
-      DemoKind.attendance,
       DemoKind.landings,
+      DemoKind.candlestick,
+      DemoKind.attendance,
+      DemoKind.quote,
     ]);
   });
 

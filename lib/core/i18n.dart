@@ -273,6 +273,15 @@ class Strings {
         'Mis proyectos para clientes son privados, así que preparé estas demos para mostrar cómo diseño, programo y cuido el detalle.',
     demos: [
       DemoData(
+        kind: DemoKind.landings,
+        title: 'Landing pages para negocios locales',
+        category: 'Sitios web',
+        year: '2026',
+        tags: ['HTML', 'CSS', 'JavaScript', 'Landing pages'],
+        description:
+            'Cuatro sitios completos para un restaurante, una florería, un estudio fotográfico y un nutriólogo, cada uno con su propio diseño y animaciones ligadas al scroll. Elige uno y visítalo en otra pestaña.',
+      ),
+      DemoData(
         kind: DemoKind.candlestick,
         title: 'Gráfica de velas con patrones',
         category: 'Visualización de datos',
@@ -280,15 +289,6 @@ class Strings {
         tags: ['Flutter', 'Dart', 'CustomPainter'],
         description:
             'Una gráfica financiera interactiva dibujada a mano: zoom, desplazamiento, lectura de cada vela y detección automática de martillos, envolventes y dojis. Corre completa en el navegador, con datos simulados.',
-      ),
-      DemoData(
-        kind: DemoKind.quote,
-        title: 'Cotizador interactivo',
-        category: 'Herramienta interactiva',
-        year: '2026',
-        tags: ['Flutter', 'Dart', 'WhatsApp'],
-        description:
-            'Elige el servicio, la complejidad y los extras, y mira en vivo un rango de precio en pesos y el tiempo estimado. Al terminar, envías el resumen por WhatsApp con un clic.',
       ),
       DemoData(
         kind: DemoKind.attendance,
@@ -300,13 +300,13 @@ class Strings {
             'Un panel de entradas, retardos y faltas con tres roles: el administrador ve a todo el personal, el supervisor a su equipo y cada empleado su historial. Calendario de calor, filtros, ficha por persona y exportación a CSV.',
       ),
       DemoData(
-        kind: DemoKind.landings,
-        title: 'Landing pages para negocios locales',
-        category: 'Sitios web',
+        kind: DemoKind.quote,
+        title: 'Cotizador interactivo',
+        category: 'Herramienta interactiva',
         year: '2026',
-        tags: ['HTML', 'CSS', 'JavaScript', 'Landing pages'],
+        tags: ['Flutter', 'Dart', 'WhatsApp'],
         description:
-            'Cuatro sitios completos para un restaurante, una florería, un estudio fotográfico y un nutriólogo, cada uno con su propio diseño y animaciones ligadas al scroll. Elige uno y visítalo en otra pestaña.',
+            'Elige el servicio, la complejidad y los extras, y mira en vivo un rango de precio en pesos y el tiempo estimado. Al terminar, envías el resumen por WhatsApp con un clic.',
       ),
     ],
     cursorView: 'Probar',
@@ -453,6 +453,15 @@ class Strings {
         'My client projects are private, so I built these demos to show how I design, build and care about the details.',
     demos: [
       DemoData(
+        kind: DemoKind.landings,
+        title: 'Landing pages for local businesses',
+        category: 'Websites',
+        year: '2026',
+        tags: ['HTML', 'CSS', 'JavaScript', 'Landing pages'],
+        description:
+            'Four complete sites for a restaurant, a florist, a photography studio and a nutritionist, each with its own design and scroll-driven animation. Pick one and visit it in a new tab.',
+      ),
+      DemoData(
         kind: DemoKind.candlestick,
         title: 'Candlestick chart with patterns',
         category: 'Data visualization',
@@ -460,15 +469,6 @@ class Strings {
         tags: ['Flutter', 'Dart', 'CustomPainter'],
         description:
             'An interactive financial chart drawn by hand: zoom, panning, a readout for every candle and automatic detection of hammers, engulfing patterns and dojis. It runs entirely in the browser, with simulated data.',
-      ),
-      DemoData(
-        kind: DemoKind.quote,
-        title: 'Interactive quote calculator',
-        category: 'Interactive tool',
-        year: '2026',
-        tags: ['Flutter', 'Dart', 'WhatsApp'],
-        description:
-            'Pick the service, the complexity and the extras, and watch a price range in US dollars and the estimated time update live. When you are done, send the summary on WhatsApp in one click.',
       ),
       DemoData(
         kind: DemoKind.attendance,
@@ -480,13 +480,13 @@ class Strings {
             'A dashboard for check-ins, late arrivals and absences with three roles: admins see all staff, supervisors see their team and each employee sees their own history. Heat-map calendar, filters, a profile per person and CSV export.',
       ),
       DemoData(
-        kind: DemoKind.landings,
-        title: 'Landing pages for local businesses',
-        category: 'Websites',
+        kind: DemoKind.quote,
+        title: 'Interactive quote calculator',
+        category: 'Interactive tool',
         year: '2026',
-        tags: ['HTML', 'CSS', 'JavaScript', 'Landing pages'],
+        tags: ['Flutter', 'Dart', 'WhatsApp'],
         description:
-            'Four complete sites for a restaurant, a florist, a photography studio and a nutritionist, each with its own design and scroll-driven animation. Pick one and visit it in a new tab.',
+            'Pick the service, the complexity and the extras, and watch a price range in US dollars and the estimated time update live. When you are done, send the summary on WhatsApp in one click.',
       ),
     ],
     cursorView: 'Try',
