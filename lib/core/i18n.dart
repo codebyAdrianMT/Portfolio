@@ -270,16 +270,25 @@ class Strings {
     aiName: 'IA',
     openDemo: 'Abrir demo',
     projectsIntro:
-        'Mis proyectos para clientes son privados. Estas demos usan datos inventados para mostrar cómo diseño, programo y cuido el detalle.',
+        'Mis proyectos para clientes son privados, así que preparé estas demos para mostrar cómo diseño, programo y cuido el detalle.',
     demos: [
       DemoData(
         kind: DemoKind.candlestick,
         title: 'Gráfica de velas con patrones',
         category: 'Visualización de datos',
-        year: '2026',
+        year: '2024',
         tags: ['Flutter', 'Dart', 'CustomPainter'],
         description:
             'Una gráfica financiera interactiva dibujada a mano: zoom, desplazamiento, lectura de cada vela y detección automática de martillos, envolventes y dojis. Corre completa en el navegador, con datos simulados.',
+      ),
+      DemoData(
+        kind: DemoKind.quote,
+        title: 'Cotizador interactivo',
+        category: 'Herramienta interactiva',
+        year: '2026',
+        tags: ['Flutter', 'Dart', 'WhatsApp'],
+        description:
+            'Elige el servicio, la complejidad y los extras, y mira en vivo un rango de precio en pesos y el tiempo estimado. Al terminar, envías el resumen por WhatsApp con un clic.',
       ),
     ],
     cursorView: 'Probar',
@@ -423,16 +432,25 @@ class Strings {
     aiName: 'AI',
     openDemo: 'Open demo',
     projectsIntro:
-        'My client projects are private. These demos use made-up data to show how I design, build and care about the details.',
+        'My client projects are private, so I built these demos to show how I design, build and care about the details.',
     demos: [
       DemoData(
         kind: DemoKind.candlestick,
         title: 'Candlestick chart with patterns',
         category: 'Data visualization',
-        year: '2026',
+        year: '2024',
         tags: ['Flutter', 'Dart', 'CustomPainter'],
         description:
             'An interactive financial chart drawn by hand: zoom, panning, a readout for every candle and automatic detection of hammers, engulfing patterns and dojis. It runs entirely in the browser, with simulated data.',
+      ),
+      DemoData(
+        kind: DemoKind.quote,
+        title: 'Interactive quote calculator',
+        category: 'Interactive tool',
+        year: '2026',
+        tags: ['Flutter', 'Dart', 'WhatsApp'],
+        description:
+            'Pick the service, the complexity and the extras, and watch a price range in US dollars and the estimated time update live. When you are done, send the summary on WhatsApp in one click.',
       ),
     ],
     cursorView: 'Try',

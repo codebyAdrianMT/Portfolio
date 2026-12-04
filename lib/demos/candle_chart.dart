@@ -861,7 +861,7 @@ class _Tooltip extends StatelessWidget {
     }
 
     final markData = mark;
-    return DecoratedBox(
+    final card = DecoratedBox(
       decoration: BoxDecoration(
         color: palette.background.withValues(alpha: 0.96),
         borderRadius: BorderRadius.circular(8),
@@ -1002,6 +1002,14 @@ class _Tooltip extends StatelessWidget {
           ],
         ),
       ),
+    );
+
+    return LayoutBuilder(
+      builder:
+          (context, constraints) => FittedBox(
+            fit: BoxFit.scaleDown,
+            child: SizedBox(width: constraints.maxWidth, child: card),
+          ),
     );
   }
 }

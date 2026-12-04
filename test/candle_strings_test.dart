@@ -59,8 +59,22 @@ void main() {
         expect(strings.date(0), isNotEmpty);
         expect(strings.date(0, withYear: true), contains('2025'));
       });
+
+      test('every candle falls inside 2025', () {
+        final last = CandleSample.candles.length - 1;
+        expect(strings.date(0, withYear: true), contains('2025'));
+        expect(strings.date(last, withYear: true), contains('2025'));
+        expect(strings.date(last, withYear: true), isNot(contains('2026')));
+      });
     });
   }
+
+  test('the disclaimer calls the data simulated, not made up', () {
+    expect(CandleStrings.es.disclaimer, contains('simulados'));
+    expect(CandleStrings.es.disclaimer, isNot(contains('inventad')));
+    expect(CandleStrings.en.disclaimer, contains('simulated'));
+    expect(CandleStrings.en.disclaimer, isNot(contains('made-up')));
+  });
 
   test('both languages differ in the main title', () {
     expect(CandleStrings.es.title, isNot(CandleStrings.en.title));

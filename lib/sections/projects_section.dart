@@ -8,6 +8,7 @@ import '../core/i18n.dart';
 import '../core/layout.dart';
 import '../core/theme.dart';
 import '../demos/candlestick_demo.dart';
+import '../demos/quote_demo.dart';
 import '../widgets/app_button.dart';
 import '../widgets/cursor.dart';
 import '../widgets/reveal.dart';
@@ -103,14 +104,14 @@ class _DemoRowState extends State<_DemoRow> with HoverGate<_DemoRow> {
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(7),
                       child: AspectRatio(
-                        aspectRatio: wide ? 4 / 3 : 16 / 11,
+                        aspectRatio: 16 / 9,
                         child: Stack(
                           fit: StackFit.expand,
                           children: [
                             Padding(
                               padding: EdgeInsets.fromLTRB(
                                 fluid(context, 14, 30),
-                                fluid(context, 56, 70),
+                                fluid(context, 50, 58),
                                 fluid(context, 14, 30),
                                 fluid(context, 14, 30),
                               ),
@@ -118,7 +119,10 @@ class _DemoRowState extends State<_DemoRow> with HoverGate<_DemoRow> {
                                 scale: active ? 1.04 : 1,
                                 duration: const Duration(milliseconds: 900),
                                 curve: Curves.easeOutCubic,
-                                child: const CandlePreview(),
+                                child: switch (demo.kind) {
+                                  DemoKind.candlestick => const CandlePreview(),
+                                  DemoKind.quote => const QuotePreview(),
+                                },
                               ),
                             ),
                             Positioned(
@@ -161,26 +165,26 @@ class _DemoRowState extends State<_DemoRow> with HoverGate<_DemoRow> {
             style: AppType.label(context, color: palette.accentText),
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 12),
         Reveal(
           delay: const Duration(milliseconds: 80),
           child: AnimatedDefaultTextStyle(
             duration: const Duration(milliseconds: 300),
             style: AppType.display(
               context,
-              fluid(context, 30, 54),
+              fluid(context, 28, 44),
               color: active ? palette.accentText : palette.ink,
               height: 1.05,
             ),
             child: Text(demo.title),
           ),
         ),
-        const SizedBox(height: 22),
+        const SizedBox(height: 16),
         Reveal(
           delay: const Duration(milliseconds: 160),
           child: Text(demo.description, style: AppType.body(context)),
         ),
-        const SizedBox(height: 22),
+        const SizedBox(height: 16),
         Reveal(
           delay: const Duration(milliseconds: 220),
           child: Wrap(
@@ -189,7 +193,7 @@ class _DemoRowState extends State<_DemoRow> with HoverGate<_DemoRow> {
             children: [for (final tag in demo.tags) _Tag(label: tag)],
           ),
         ),
-        const SizedBox(height: 30),
+        const SizedBox(height: 22),
         Reveal(
           delay: const Duration(milliseconds: 280),
           child: AppButton(label: s.openDemo, onPressed: _open),
@@ -210,13 +214,13 @@ class _DemoRowState extends State<_DemoRow> with HoverGate<_DemoRow> {
     } else {
       body = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [preview, SizedBox(height: fluid(context, 24, 36)), details],
+        children: [preview, SizedBox(height: fluid(context, 20, 28)), details],
       );
     }
 
     return DecoratedBox(
       decoration: BoxDecoration(border: Border(top: BorderSide(color: palette.line))),
-      child: Padding(padding: EdgeInsets.symmetric(vertical: fluid(context, 28, 56)), child: body),
+      child: Padding(padding: EdgeInsets.symmetric(vertical: fluid(context, 24, 40)), child: body),
     );
   }
 }
@@ -299,6 +303,8 @@ class _DemoDialog extends StatelessWidget {
     switch (kind) {
       case DemoKind.candlestick:
         body = const CandlestickDemo();
+      case DemoKind.quote:
+        body = const QuoteDemo();
     }
 
     return CallbackShortcuts(
