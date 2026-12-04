@@ -21,9 +21,17 @@ void main() {
     expect(Strings.es.credentialsTitle, isNot(Strings.en.credentialsTitle));
   });
 
-  test('the quote calculator is registered after the chart', () {
-    expect(Strings.es.demos.map((demo) => demo.kind), [DemoKind.candlestick, DemoKind.quote]);
-    expect(Strings.en.demos.map((demo) => demo.kind), [DemoKind.candlestick, DemoKind.quote]);
+  test('the attendance dashboard is registered after the quote calculator', () {
+    expect(Strings.es.demos.map((demo) => demo.kind), [
+      DemoKind.candlestick,
+      DemoKind.quote,
+      DemoKind.attendance,
+    ]);
+    expect(Strings.en.demos.map((demo) => demo.kind), [
+      DemoKind.candlestick,
+      DemoKind.quote,
+      DemoKind.attendance,
+    ]);
   });
 
   test('the projects intro does not talk about data, which only the chart uses', () {
@@ -50,6 +58,7 @@ void main() {
       final years = {for (final demo in strings.demos) demo.kind: demo.year};
       expect(years[DemoKind.candlestick], '2024');
       expect(years[DemoKind.quote], '2026');
+      expect(years[DemoKind.attendance], '2023');
     }
   });
 

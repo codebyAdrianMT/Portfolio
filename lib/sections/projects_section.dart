@@ -7,6 +7,7 @@ import '../core/content.dart';
 import '../core/i18n.dart';
 import '../core/layout.dart';
 import '../core/theme.dart';
+import '../demos/attendance_demo.dart';
 import '../demos/candlestick_demo.dart';
 import '../demos/quote_demo.dart';
 import '../widgets/app_button.dart';
@@ -122,6 +123,7 @@ class _DemoRowState extends State<_DemoRow> with HoverGate<_DemoRow> {
                                 child: switch (demo.kind) {
                                   DemoKind.candlestick => const CandlePreview(),
                                   DemoKind.quote => const QuotePreview(),
+                                  DemoKind.attendance => const AttendancePreview(),
                                 },
                               ),
                             ),
@@ -305,6 +307,8 @@ class _DemoDialog extends StatelessWidget {
         body = const CandlestickDemo();
       case DemoKind.quote:
         body = const QuoteDemo();
+      case DemoKind.attendance:
+        body = const AttendanceDemo();
     }
 
     return CallbackShortcuts(

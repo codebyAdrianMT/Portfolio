@@ -290,6 +290,15 @@ class Strings {
         description:
             'Elige el servicio, la complejidad y los extras, y mira en vivo un rango de precio en pesos y el tiempo estimado. Al terminar, envías el resumen por WhatsApp con un clic.',
       ),
+      DemoData(
+        kind: DemoKind.attendance,
+        title: 'Panel de asistencia y personal',
+        category: 'Sistema administrativo',
+        year: '2023',
+        tags: ['Flutter', 'Dart', 'Roles', 'Reportes'],
+        description:
+            'Un panel de entradas, retardos y faltas con tres roles: el administrador ve a todo el personal, el supervisor a su equipo y cada empleado su historial. Calendario de calor, filtros, ficha por persona y exportación a CSV.',
+      ),
     ],
     cursorView: 'Probar',
     previous: 'Anterior',
@@ -451,6 +460,15 @@ class Strings {
         tags: ['Flutter', 'Dart', 'WhatsApp'],
         description:
             'Pick the service, the complexity and the extras, and watch a price range in US dollars and the estimated time update live. When you are done, send the summary on WhatsApp in one click.',
+      ),
+      DemoData(
+        kind: DemoKind.attendance,
+        title: 'Attendance and staff dashboard',
+        category: 'Admin system',
+        year: '2023',
+        tags: ['Flutter', 'Dart', 'Roles', 'Reports'],
+        description:
+            'A dashboard for check-ins, late arrivals and absences with three roles: admins see all staff, supervisors see their team and each employee sees their own history. Heat-map calendar, filters, a profile per person and CSV export.',
       ),
     ],
     cursorView: 'Try',
