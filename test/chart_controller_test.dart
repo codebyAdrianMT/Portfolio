@@ -25,6 +25,13 @@ void main() {
       expect(settings.style, ChartStyle.candles);
     });
 
+    test('the candle info is visible by default and can be hidden', () {
+      expect(const ChartSettings().info, isTrue);
+      final hidden = const ChartSettings().copyWith(info: false);
+      expect(hidden.info, isFalse);
+      expect(hidden.copyWith(grid: false).info, isFalse);
+    });
+
     test('copyWith keeps untouched values', () {
       final next = const ChartSettings().copyWith(grid: false);
       expect(next.grid, isFalse);

@@ -36,6 +36,10 @@ void main() {
         }
       });
 
+      test('the info toggle has a label', () {
+        expect(strings.showInfo, isNotEmpty);
+      });
+
       test('every indicator, panel, tool and scheme has a label', () {
         for (final overlay in ChartOverlay.values) {
           expect(strings.overlayName(overlay), isNotEmpty);

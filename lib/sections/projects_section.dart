@@ -242,8 +242,18 @@ class _Tag extends StatelessWidget {
   }
 }
 
-Future<void> showDemo(BuildContext context, DemoKind kind) {
+Future<void> showDemo(BuildContext context, DemoKind kind) async {
   final s = Strings.of(context);
+  final cursor = CursorScope.of(context);
+  cursor.hidden.value = true;
+  try {
+    await _openDemo(context, s, kind);
+  } finally {
+    cursor.hidden.value = false;
+  }
+}
+
+Future<void> _openDemo(BuildContext context, Strings s, DemoKind kind) {
   return showGeneralDialog<void>(
     context: context,
     barrierDismissible: true,

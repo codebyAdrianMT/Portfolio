@@ -373,6 +373,33 @@ class _CandleChartState extends State<CandleChart> with TickerProviderStateMixin
     return _touchPlatform ? t.hintTouch : t.hintPointer;
   }
 
+  int _stripIndex() {
+    final geometry = _geometry;
+    final cursor = _dragging && !_drawing ? null : _cursor;
+    if (geometry != null &&
+        cursor != null &&
+        _draft == null &&
+        cursor.dy >= geometry.plot.top &&
+        cursor.dy <= geometry.contentBottom) {
+      final index = geometry.indexAtX(cursor.dx);
+      if (index != null) return index;
+    }
+    return _candles.length - 1;
+  }
+
+  PatternMark? _visibleMark(int index, ChartSettings settings) {
+    final mark = _marks[index];
+    return mark != null && settings.visiblePatterns.contains(mark.kind) ? mark : null;
+  }
+
+  List<Formation> _visibleFormations(int index, ChartSettings settings) {
+    if (!settings.style.supportsPatterns) return const [];
+    return [
+      for (final formation in _formations)
+        if (formation.contains(index) && settings.formations.contains(formation.kind)) formation,
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = CandleStrings.of(context);
@@ -390,9 +417,20 @@ class _CandleChartState extends State<CandleChart> with TickerProviderStateMixin
     final hint = _hint(t);
     final drawn = settings.style.usesHeikinAshi ? CandleSample.heikinAshi : _candles;
     final drawings = _controller.drawings;
+    final compact = Layout.width(context) < 560;
 
     return Column(
       children: [
+        if (compact && settings.info) ...[
+          _InfoStrip(
+            candle: _candles[_stripIndex()],
+            mark: _visibleMark(_stripIndex(), settings),
+            formations: _visibleFormations(_stripIndex(), settings),
+            strings: t,
+            colors: colors,
+          ),
+          const SizedBox(height: 10),
+        ],
         Expanded(
           child: LayoutBuilder(
             builder: (context, constraints) {
@@ -415,7 +453,6 @@ class _CandleChartState extends State<CandleChart> with TickerProviderStateMixin
                           cursor.dy > geometry.contentBottom
                       ? null
                       : geometry.indexAtX(cursor.dx);
-              final compact = size.width < 560;
 
               return Semantics(
                 label: t.chartLabel,
@@ -471,27 +508,17 @@ class _CandleChartState extends State<CandleChart> with TickerProviderStateMixin
                             ),
                           ),
                         ),
-                        if (index != null)
+                        if (index != null && !compact && settings.info)
                           Positioned.fill(
                             child: IgnorePointer(
                               child: CustomSingleChildLayout(
                                 delegate: _TooltipLayout(
                                   anchor: Offset(geometry.xOfIndex(index), cursor!.dy),
-                                  compact: compact,
                                 ),
                                 child: _Tooltip(
                                   candle: _candles[index],
-                                  mark:
-                                      settings.visiblePatterns.contains(_marks[index]?.kind)
-                                          ? _marks[index]
-                                          : null,
-                                  formations: [
-                                    if (settings.style.supportsPatterns)
-                                      for (final formation in _formations)
-                                        if (formation.contains(index) &&
-                                            settings.formations.contains(formation.kind))
-                                          formation,
-                                  ],
+                                  mark: _visibleMark(index, settings),
+                                  formations: _visibleFormations(index, settings),
                                   values: _valuesAt(index, settings),
                                   strings: t,
                                   colors: colors,
@@ -508,7 +535,7 @@ class _CandleChartState extends State<CandleChart> with TickerProviderStateMixin
           ),
         ),
         const SizedBox(height: 12),
-        if (Layout.width(context) < 560) ...[
+        if (compact) ...[
           SizedBox(
             width: double.infinity,
             child: Text(hint, style: AppType.body(context, size: 13, height: 1.4)),
@@ -592,14 +619,13 @@ class _ValueRow {
 }
 
 class _TooltipLayout extends SingleChildLayoutDelegate {
-  const _TooltipLayout({required this.anchor, required this.compact});
+  const _TooltipLayout({required this.anchor});
 
   final Offset anchor;
-  final bool compact;
 
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) {
-    final width = compact ? constraints.maxWidth - 16 : math.min(260.0, constraints.maxWidth - 16);
+    final width = math.min(260.0, constraints.maxWidth - 16);
     return BoxConstraints(maxWidth: math.max(width, 120), maxHeight: constraints.maxHeight - 16);
   }
 
@@ -607,10 +633,6 @@ class _TooltipLayout extends SingleChildLayoutDelegate {
   Offset getPositionForChild(Size size, Size childSize) {
     final maxX = math.max(8.0, size.width - childSize.width - 8);
     final maxY = math.max(8.0, size.height - childSize.height - 8);
-    if (compact) {
-      final top = anchor.dy > size.height * 0.5;
-      return Offset(8, top ? 8 : maxY);
-    }
     var x = anchor.dx + 18;
     if (x + childSize.width > size.width - 8) x = anchor.dx - 18 - childSize.width;
     final y = anchor.dy - childSize.height / 2;
@@ -619,7 +641,165 @@ class _TooltipLayout extends SingleChildLayoutDelegate {
 
   @override
   bool shouldRelayout(_TooltipLayout oldDelegate) {
-    return oldDelegate.anchor != anchor || oldDelegate.compact != compact;
+    return oldDelegate.anchor != anchor;
+  }
+}
+
+class _InfoStrip extends StatelessWidget {
+  const _InfoStrip({
+    required this.candle,
+    required this.mark,
+    required this.formations,
+    required this.strings,
+    required this.colors,
+  });
+
+  final Candle candle;
+  final PatternMark? mark;
+  final List<Formation> formations;
+  final CandleStrings strings;
+  final ChartColors colors;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final change = candle.changePercent;
+    final sign = change >= 0 ? '+' : '';
+
+    Widget pair(String key, String value) {
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(key, style: AppType.label(context, size: 11)),
+          const SizedBox(width: 5),
+          Text(
+            value,
+            style: AppType.body(
+              context,
+              size: 13,
+              height: 1.2,
+              color: palette.ink,
+              weight: FontWeight.w500,
+            ),
+          ),
+        ],
+      );
+    }
+
+    Widget tag(String label, Color color) {
+      return Padding(
+        padding: const EdgeInsets.only(left: 6),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: color.withValues(alpha: 0.7)),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+            child: Text(
+              label,
+              style: AppType.body(
+                context,
+                size: 11,
+                height: 1.2,
+                color: color,
+                weight: FontWeight.w500,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    final markData = mark;
+    return Semantics(
+      label:
+          '${strings.date(candle.index, withYear: true)}, O ${candle.open.toStringAsFixed(2)}, '
+          'H ${candle.high.toStringAsFixed(2)}, L ${candle.low.toStringAsFixed(2)}, '
+          'C ${candle.close.toStringAsFixed(2)}',
+      child: ExcludeSemantics(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: palette.surface,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: palette.line),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  height: 18,
+                  width: double.infinity,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        pair('O', candle.open.toStringAsFixed(2)),
+                        const SizedBox(width: 12),
+                        pair('H', candle.high.toStringAsFixed(2)),
+                        const SizedBox(width: 12),
+                        pair('L', candle.low.toStringAsFixed(2)),
+                        const SizedBox(width: 12),
+                        pair('C', candle.close.toStringAsFixed(2)),
+                        const SizedBox(width: 12),
+                        Text(
+                          '$sign${change.toStringAsFixed(2)}%',
+                          style: AppType.body(
+                            context,
+                            size: 13,
+                            height: 1.2,
+                            color: candle.bullish ? colors.up : colors.down,
+                            weight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                SizedBox(
+                  height: 22,
+                  child: Row(
+                    children: [
+                      Text(
+                        strings.date(candle.index, withYear: true).toUpperCase(),
+                        style: AppType.label(context, size: 10),
+                      ),
+                      Expanded(
+                        child: ClipRect(
+                          child: SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            physics: const NeverScrollableScrollPhysics(),
+                            child: Row(
+                              children: [
+                                if (markData != null)
+                                  tag(
+                                    strings.kindName(markData.kind),
+                                    colors.biasColor(markData.bias),
+                                  ),
+                                for (final formation in formations)
+                                  tag(
+                                    strings.formationName(formation.kind),
+                                    colors.biasColor(formation.bias),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 

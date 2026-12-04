@@ -57,6 +57,7 @@ class CandleStrings {
     required this.showGrid,
     required this.showLastPrice,
     required this.showCrosshair,
+    required this.showInfo,
     required this.indicators,
     required this.overlaysHeading,
     required this.panelsHeading,
@@ -136,6 +137,7 @@ class CandleStrings {
   final String showGrid;
   final String showLastPrice;
   final String showCrosshair;
+  final String showInfo;
   final String indicators;
   final String overlaysHeading;
   final String panelsHeading;
@@ -218,6 +220,7 @@ class CandleStrings {
     showGrid: 'Cuadrícula',
     showLastPrice: 'Precio actual',
     showCrosshair: 'Cursor en cruz',
+    showInfo: 'Información de la vela',
     indicators: 'Indicadores',
     overlaysHeading: 'Sobre el precio',
     panelsHeading: 'Paneles',
@@ -335,6 +338,7 @@ class CandleStrings {
     showGrid: 'Grid',
     showLastPrice: 'Last price',
     showCrosshair: 'Crosshair',
+    showInfo: 'Candle info',
     indicators: 'Indicators',
     overlaysHeading: 'On price',
     panelsHeading: 'Panels',

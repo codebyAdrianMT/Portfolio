@@ -24,6 +24,7 @@ class CursorController {
   final ValueNotifier<Offset?> touch = ValueNotifier<Offset?>(null);
   final ValueNotifier<TouchPulse?> pulse = ValueNotifier<TouchPulse?>(null);
   final ValueNotifier<CursorKind> kind = ValueNotifier<CursorKind>(CursorKind.idle);
+  final ValueNotifier<bool> hidden = ValueNotifier<bool>(false);
   String label = '';
   CursorKind _requestedKind = CursorKind.idle;
   String _requestedLabel = '';
@@ -65,6 +66,7 @@ class CursorController {
     touch.dispose();
     pulse.dispose();
     kind.dispose();
+    hidden.dispose();
   }
 }
 
@@ -236,6 +238,13 @@ class _CursorOverlayState extends State<_CursorOverlay> with SingleTickerProvide
 
   @override
   Widget build(BuildContext context) {
+    return ValueListenableBuilder<bool>(
+      valueListenable: widget.controller.hidden,
+      builder: (context, hidden, _) => hidden ? const SizedBox.shrink() : _buildCursor(context),
+    );
+  }
+
+  Widget _buildCursor(BuildContext context) {
     final position = widget.controller.position.value;
     if (position == null || !_initialized) return const SizedBox.shrink();
     final palette = context.palette;

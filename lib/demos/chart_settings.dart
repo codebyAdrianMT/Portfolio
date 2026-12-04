@@ -19,6 +19,7 @@ class ChartSettings {
     this.grid = true,
     this.lastPrice = true,
     this.crosshair = true,
+    this.info = true,
     this.overlays = const {ChartOverlay.sma20},
     this.panels = const {SubPanel.volume},
     this.patterns = const {PatternKind.hammer, PatternKind.engulfing, PatternKind.doji},
@@ -40,6 +41,7 @@ class ChartSettings {
   final bool grid;
   final bool lastPrice;
   final bool crosshair;
+  final bool info;
   final Set<ChartOverlay> overlays;
   final Set<SubPanel> panels;
   final Set<PatternKind> patterns;
@@ -51,6 +53,7 @@ class ChartSettings {
     bool? grid,
     bool? lastPrice,
     bool? crosshair,
+    bool? info,
     Set<ChartOverlay>? overlays,
     Set<SubPanel>? panels,
     Set<PatternKind>? patterns,
@@ -62,6 +65,7 @@ class ChartSettings {
       grid: grid ?? this.grid,
       lastPrice: lastPrice ?? this.lastPrice,
       crosshair: crosshair ?? this.crosshair,
+      info: info ?? this.info,
       overlays: overlays ?? this.overlays,
       panels: panels ?? this.panels,
       patterns: patterns ?? this.patterns,

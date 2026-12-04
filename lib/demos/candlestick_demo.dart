@@ -88,6 +88,11 @@ class _CandlestickDemoState extends State<CandlestickDemo> {
         selected: _settings.crosshair,
         onTap: () => _update(_settings.copyWith(crosshair: !_settings.crosshair)),
       ),
+      MenuOption(
+        label: t.showInfo,
+        selected: _settings.info,
+        onTap: () => _update(_settings.copyWith(info: !_settings.info)),
+      ),
     ];
   }
 
