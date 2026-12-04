@@ -21,16 +21,18 @@ void main() {
     expect(Strings.es.credentialsTitle, isNot(Strings.en.credentialsTitle));
   });
 
-  test('the attendance dashboard is registered after the quote calculator', () {
+  test('the landing pages catalog is registered after the attendance dashboard', () {
     expect(Strings.es.demos.map((demo) => demo.kind), [
       DemoKind.candlestick,
       DemoKind.quote,
       DemoKind.attendance,
+      DemoKind.landings,
     ]);
     expect(Strings.en.demos.map((demo) => demo.kind), [
       DemoKind.candlestick,
       DemoKind.quote,
       DemoKind.attendance,
+      DemoKind.landings,
     ]);
   });
 
@@ -59,6 +61,7 @@ void main() {
       expect(years[DemoKind.candlestick], '2024');
       expect(years[DemoKind.quote], '2026');
       expect(years[DemoKind.attendance], '2023');
+      expect(years[DemoKind.landings], '2026');
     }
   });
 

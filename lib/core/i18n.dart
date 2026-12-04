@@ -299,6 +299,15 @@ class Strings {
         description:
             'Un panel de entradas, retardos y faltas con tres roles: el administrador ve a todo el personal, el supervisor a su equipo y cada empleado su historial. Calendario de calor, filtros, ficha por persona y exportación a CSV.',
       ),
+      DemoData(
+        kind: DemoKind.landings,
+        title: 'Landing pages para negocios locales',
+        category: 'Sitios web',
+        year: '2026',
+        tags: ['HTML', 'CSS', 'JavaScript', 'Landing pages'],
+        description:
+            'Cuatro sitios completos para un restaurante, una florería, un estudio fotográfico y un nutriólogo, cada uno con su propio diseño y animaciones ligadas al scroll. Elige uno y visítalo en otra pestaña.',
+      ),
     ],
     cursorView: 'Probar',
     previous: 'Anterior',
@@ -469,6 +478,15 @@ class Strings {
         tags: ['Flutter', 'Dart', 'Roles', 'Reports'],
         description:
             'A dashboard for check-ins, late arrivals and absences with three roles: admins see all staff, supervisors see their team and each employee sees their own history. Heat-map calendar, filters, a profile per person and CSV export.',
+      ),
+      DemoData(
+        kind: DemoKind.landings,
+        title: 'Landing pages for local businesses',
+        category: 'Websites',
+        year: '2026',
+        tags: ['HTML', 'CSS', 'JavaScript', 'Landing pages'],
+        description:
+            'Four complete sites for a restaurant, a florist, a photography studio and a nutritionist, each with its own design and scroll-driven animation. Pick one and visit it in a new tab.',
       ),
     ],
     cursorView: 'Try',

@@ -24,7 +24,7 @@ class Media {
   static String avatar(int index) => _photo('avatar-$index', 160, 160);
 }
 
-enum DemoKind { candlestick, quote, attendance }
+enum DemoKind { candlestick, quote, attendance, landings }
 
 class DemoData {
   const DemoData({
